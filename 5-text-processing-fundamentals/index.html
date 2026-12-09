@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Text Processing Fundamentals — Linux Mastery</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3450;
+      --accent: #7c6af7;
+      --accent2: #4fc3f7;
+      --green: #4ade80;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --code-bg: #12141e;
+      --inline-code-bg: #252842;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* ── Sidebar ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0;
+      width: 240px;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 24px 0;
+      z-index: 10;
+    }
+
+    nav .logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    nav .logo span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    nav .logo strong {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    nav a {
+      display: block;
+      padding: 7px 20px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color .15s, background .15s;
+      border-left: 2px solid transparent;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--accent);
+      background: rgba(124,106,247,.08);
+      border-left-color: var(--accent);
+    }
+
+    nav .section-label {
+      padding: 14px 20px 4px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #4a5568;
+      font-weight: 600;
+    }
+
+    /* ── Main content ── */
+    main {
+      margin-left: 240px;
+      max-width: 900px;
+      padding: 48px 56px;
+      width: 100%;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero .badge {
+      display: inline-block;
+      background: rgba(124,106,247,.15);
+      color: var(--accent);
+      border: 1px solid rgba(124,106,247,.3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 600px;
+    }
+
+    .tool-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .pill.grep { color: #4fc3f7; }
+    .pill.regex { color: #f9a8d4; }
+    .pill.sed { color: #86efac; }
+    .pill.cut { color: #fde68a; }
+    .pill.awk { color: #c4b5fd; }
+
+    /* ── Sections ── */
+    section {
+      margin-bottom: 56px;
+    }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h2 .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      color: white;
+      border-radius: 8px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 28px 0 12px;
+      padding-left: 12px;
+      border-left: 3px solid var(--accent);
+    }
+
+    p { color: var(--muted); margin-bottom: 14px; }
+
+    strong { color: var(--text); }
+
+    blockquote {
+      background: rgba(79,195,247,.06);
+      border-left: 3px solid var(--accent2);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      margin: 14px 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    blockquote code {
+      background: rgba(79,195,247,.12);
+      color: var(--accent2);
+      border-radius: 3px;
+      padding: 1px 5px;
+      font-size: .85em;
+    }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-header .lang {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .code-header .lang.bash { color: var(--green); }
+    .code-header .lang.output { color: var(--yellow); }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .copy-btn:hover { background: var(--border); color: var(--text); }
+
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-size: .85rem;
+      line-height: 1.65;
+    }
+
+    pre code {
+      font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Consolas, monospace;
+      color: var(--text);
+    }
+
+    /* Syntax colors */
+    .kw { color: #c4b5fd; }   /* keywords/flags */
+    .str { color: #86efac; }  /* strings/patterns */
+    .cmd { color: #4fc3f7; }  /* commands */
+    .cmt { color: #4a5568; font-style: italic; } /* comments */
+    .num { color: #fde68a; }  /* numbers */
+    .out-line { color: #94a3b8; } /* output */
+
+    code {
+      background: var(--inline-code-bg);
+      color: var(--accent2);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: .88em;
+    }
+
+    /* ── Tables ── */
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+
+    thead th {
+      background: var(--surface2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    tbody tr:hover td { background: rgba(255,255,255,.02); }
+
+    tbody td:first-child {
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      color: var(--accent2);
+      font-size: .85em;
+      white-space: nowrap;
+    }
+
+    /* ── Reference card ── */
+    .ref-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 20px 0;
+    }
+
+    .ref-card h4 {
+      font-size: .85rem;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--accent);
+      margin-bottom: 16px;
+    }
+
+    /* ── Exercise cards ── */
+    .exercise {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+
+    .exercise-header {
+      background: var(--surface2);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .exercise-header .ex-num {
+      background: var(--accent);
+      color: white;
+      border-radius: 6px;
+      padding: 2px 10px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .exercise-header .ex-title {
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .exercise .code-block {
+      margin: 0;
+      border: none;
+      border-radius: 0;
+    }
+
+    /* ── Q&A ── */
+    .qa-list { list-style: none; }
+
+    .qa-list li {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 8px;
+      overflow: hidden;
+    }
+
+    details summary {
+      padding: 12px 16px;
+      cursor: pointer;
+      font-weight: 500;
+      color: var(--text);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    details summary::-webkit-details-marker { display: none; }
+
+    details summary::before {
+      content: '▶';
+      font-size: 10px;
+      color: var(--accent);
+      transition: transform .2s;
+    }
+
+    details[open] summary::before { transform: rotate(90deg); }
+
+    details[open] summary { background: rgba(124,106,247,.06); }
+
+    .answer {
+      padding: 12px 16px 14px 42px;
+      background: var(--surface2);
+      color: var(--muted);
+      font-size: .9rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .answer code {
+      background: rgba(124,106,247,.15);
+      color: var(--accent);
+    }
+
+    /* ── Tip / warning callouts ── */
+    .callout {
+      border-radius: 8px;
+      padding: 12px 16px;
+      margin: 14px 0;
+      font-size: .9rem;
+    }
+
+    .callout.warn {
+      background: rgba(248,113,113,.08);
+      border-left: 3px solid var(--red);
+      color: #fca5a5;
+    }
+
+    .callout.tip {
+      background: rgba(74,222,128,.06);
+      border-left: 3px solid var(--green);
+      color: #86efac;
+    }
+
+    /* ── Footer ── */
+    .footer {
+      margin-top: 64px;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+      text-align: center;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    .footer strong { color: var(--accent); }
+
+    /* ── Footer author card ── */
+    .footer-card {
+      margin-top: 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 40px 32px 32px;
+      text-align: center;
+    }
+
+    .footer-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      margin: 0 auto 16px;
+      box-shadow: 0 0 0 4px rgba(124,106,247,.35), 0 8px 32px rgba(0,0,0,.5);
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+      border: 3px solid var(--surface2);
+    }
+
+    .footer-name {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+
+    .footer-tagline {
+      font-size: .88rem;
+      color: var(--muted);
+      margin-bottom: 28px;
+    }
+
+    .social-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      max-width: 680px;
+      margin: 0 auto 24px;
+    }
+
+    .social-grid a {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: white;
+      text-decoration: none;
+      font-size: .82rem;
+      font-weight: 600;
+      letter-spacing: .3px;
+      transition: transform .15s, box-shadow .15s, filter .15s;
+      border: none;
+    }
+
+    .social-grid a:hover {
+      transform: translateY(-2px);
+      filter: brightness(1.15);
+      box-shadow: 0 6px 20px rgba(0,0,0,.35);
+    }
+
+    .social-grid a svg { flex-shrink: 0; }
+
+    .s-linkedin  { background: #0A66C2; }
+    .s-youtube   { background: #FF0000; }
+    .s-github    { background: #24292e; }
+    .s-instagram { background: linear-gradient(45deg,#f09433,#e6683c,#dc2743,#cc2366,#bc1888); }
+    .s-udemy     { background: #A435F0; }
+    .s-x         { background: #000000; border: 1px solid #333 !important; }
+    .s-linktree  { background: #39C5A0; }
+    .s-portfolio { background: linear-gradient(135deg, var(--accent), #4fc3f7); }
+
+    .footer-copy {
+      font-size: .78rem;
+      color: #3a3f55;
+      margin-top: 4px;
+    }
+
+    hr {
+      border: none;
+      border-top: 1px solid var(--border);
+      margin: 32px 0;
+    }
+
+    @media (max-width: 768px) {
+      nav { display: none; }
+      main { margin-left: 0; padding: 24px 20px; }
+      .hero h1 { font-size: 1.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar nav ── -->
+<nav>
+  <div class="logo">
+    <span>Session 5</span>
+    <strong>Text Processing</strong>
+  </div>
+
+  <div class="section-label">Setup</div>
+  <a href="#setup">Practice Files</a>
+
+  <div class="section-label">Tools</div>
+  <a href="#grep">1. grep — Search</a>
+  <a href="#regex">2. Regex — Patterns</a>
+  <a href="#sed">3. sed — Edit</a>
+  <a href="#cut">4. cut — Columns</a>
+  <a href="#awk">5. awk — Process</a>
+
+  <div class="section-label">Reference</div>
+  <a href="#reference">Command Reference</a>
+  <a href="#exercises">Practice Exercises</a>
+  <a href="#quiz">Knowledge Check</a>
+</nav>
+
+<!-- ── Main ── -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="badge">Session 5</div>
+    <h1>Text Processing Fundamentals</h1>
+    <p>Five tools that together let you search, extract, edit, and calculate across any number of files — entirely from the terminal.</p>
+    <div class="tool-pills">
+      <span class="pill grep">grep</span>
+      <span class="pill regex">regex</span>
+      <span class="pill sed">sed</span>
+      <span class="pill cut">cut</span>
+      <span class="pill awk">awk</span>
+    </div>
+  </div>
+
+  <!-- Setup -->
+  <section id="setup">
+    <h2><span class="num">0</span> Setup — Create the Practice Files</h2>
+    <p>All commands in this session run against three files in <code>~/investigation/</code>. Create them first.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">mkdir</span> -p ~/investigation
+<span class="cmd">cd</span> ~/investigation</code></pre>
+    </div>
+
+    <h3>financial.txt — space-separated transaction records</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">cat</span> &gt; financial.txt &lt;&lt; <span class="str">'EOF'</span>
+<span class="out-line">2024-03-01 Kovacs 15000 consulting</span>
+<span class="out-line">2024-03-15 Kovacs 8500 consulting</span>
+<span class="out-line">2024-04-01 Smith 3200 services</span>
+<span class="out-line">2024-04-10 Kovacs 22000 consulting</span>
+<span class="out-line">2024-04-20 Jones 5000 services</span>
+<span class="out-line">2024-05-01 Kovacs 9800 consulting</span>
+<span class="out-line">2024-05-15 Smith 4100 services</span>
+EOF</code></pre>
+    </div>
+
+    <h3>financial.csv — comma-separated with headers</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">cat</span> &gt; financial.csv &lt;&lt; <span class="str">'EOF'</span>
+<span class="out-line">date,source,account,amount,category</span>
+<span class="out-line">2024-03-01,Kovacs,ACC-001,15000,consulting</span>
+<span class="out-line">2024-03-15,Kovacs,ACC-001,8500,consulting</span>
+<span class="out-line">2024-04-01,Smith,ACC-002,3200,services</span>
+<span class="out-line">2024-04-10,Kovacs,ACC-001,22000,consulting</span>
+<span class="out-line">2024-04-20,Jones,ACC-003,5000,services</span>
+<span class="out-line">2024-05-01,Kovacs,ACC-001,9800,consulting</span>
+<span class="out-line">2024-05-15,Smith,ACC-002,4100,services</span>
+EOF</code></pre>
+    </div>
+
+    <h3>memos.txt — free-form text documents</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">cat</span> &gt; memos.txt &lt;&lt; <span class="str">'EOF'</span>
+<span class="out-line">Meeting with Kovacs on March 1st regarding project scope.</span>
+<span class="out-line">Follow-up with Kovasc scheduled for next week. (note: typo in original)</span>
+<span class="out-line">Invoice from Kovacs cleared by accounts department.</span>
+<span class="out-line">Smith submitted quarterly report on April 1st.</span>
+<span class="out-line">Kovacs requested additional payment for phase 2.</span>
+<span class="out-line">Jones joined the project team in April.</span>
+<span class="out-line">Error in payment: amount field missing for Jones entry.</span>
+<span class="out-line">Error in routing: Kovacs payment sent to wrong account.</span>
+<span class="out-line">Phone: 9876543210 for Kovacs office contact.</span>
+<span class="out-line">Email: kovacs.consulting@mailbox.net for invoicing.</span>
+<span class="out-line">DRAFT VERSION - not for distribution</span>
+<span class="out-line">Real content of the final memo.</span>
+<span class="out-line">DRAFT FOOTER - remove before sending</span>
+EOF</code></pre>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- grep -->
+  <section id="grep">
+    <h2><span class="num">1</span> grep — Search Files</h2>
+    <p><code>grep</code> searches through files and prints every line that matches a pattern.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang">syntax</span></div>
+      <pre><code>grep <span class="str">'pattern'</span> filename</code></pre>
+    </div>
+
+    <h3>1.1 Basic Flags</h3>
+
+    <p><strong>Plain search</strong> — find lines containing a word:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="str">'Kovacs'</span> memos.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">output</span></div>
+      <pre><code><span class="out-line">Meeting with Kovacs on March 1st regarding project scope.</span>
+<span class="out-line">Invoice from Kovacs cleared by accounts department.</span>
+<span class="out-line">Kovacs requested additional payment for phase 2.</span>
+<span class="out-line">Error in routing: Kovacs payment sent to wrong account.</span>
+<span class="out-line">Phone: 9876543210 for Kovacs office contact.</span></code></pre>
+    </div>
+
+    <p><strong><code>-i</code></strong> (case-insensitive) — ignore uppercase/lowercase differences:</p>
+    <blockquote><code>-i</code> treats <code>Kovacs</code>, <code>KOVACS</code>, and <code>kovacs</code> as the same word.</blockquote>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="kw">-i</span> <span class="str">'kovacs'</span> memos.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">output</span></div>
+      <pre><code><span class="out-line">Meeting with Kovacs on March 1st regarding project scope.</span>
+<span class="out-line">Invoice from Kovacs cleared by accounts department.</span>
+<span class="out-line">Kovacs requested additional payment for phase 2.</span>
+<span class="out-line">Error in routing: Kovacs payment sent to wrong account.</span>
+<span class="out-line">Phone: 9876543210 for Kovacs office contact.</span>
+<span class="out-line">Email: kovacs.consulting@mailbox.net for invoicing.</span></code></pre>
+    </div>
+    <blockquote>Without <code>-i</code>, the email line (lowercase <code>kovacs</code>) was missed. With <code>-i</code>, it is included.</blockquote>
+
+    <p><strong><code>-n</code></strong> (line numbers) — show which line each match is on:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="kw">-n</span> <span class="str">'Error'</span> memos.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">output</span></div>
+      <pre><code><span class="out-line">7:Error in payment: amount field missing for Jones entry.</span>
+<span class="out-line">8:Error in routing: Kovacs payment sent to wrong account.</span></code></pre>
+    </div>
+
+    <p><strong><code>-c</code></strong> (count) — print the number of matching lines:</p>
+    <blockquote><code>-c</code> does not print the matching lines. It prints one number — how many lines matched.</blockquote>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="kw">-c</span> <span class="str">'Kovacs'</span> memos.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">output</span></div>
+      <pre><code><span class="num">5</span></code></pre>
+    </div>
+    <blockquote><code>-c</code> counts <strong>lines</strong>, not occurrences. If one line contains "Kovacs" twice, it still counts as 1.</blockquote>
+
+    <p><strong><code>-v</code></strong> (invert) — show lines that do NOT match:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="kw">-v</span> <span class="str">'Kovacs'</span> memos.txt</code></pre>
+    </div>
+
+    <h3>1.2 Searching Multiple Files</h3>
+
+    <p><strong><code>-r</code></strong> (recursive) — search all files in a folder:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="kw">-r</span> <span class="str">'Kovacs'</span> ~/investigation/</code></pre>
+    </div>
+
+    <p><strong><code>-rl</code></strong> — list only which files matched:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="kw">-rl</span> <span class="str">'Kovacs'</span> ~/investigation/</code></pre>
+    </div>
+
+    <p><strong><code>--include</code></strong> — limit recursive search to specific file types:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="kw">-r</span> <span class="str">'Kovacs'</span> ~/investigation/ <span class="kw">--include=</span><span class="str">'*.txt'</span></code></pre>
+    </div>
+
+    <h3>1.3 Context Lines</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># -A n: show n lines AFTER each match</span>
+<span class="cmd">grep</span> <span class="kw">-A 2</span> <span class="str">'Error'</span> memos.txt
+
+<span class="cmt"># -B n: show n lines BEFORE each match</span>
+<span class="cmd">grep</span> <span class="kw">-B 1</span> <span class="str">'Error'</span> memos.txt
+
+<span class="cmt"># -C n: show n lines before AND after each match</span>
+<span class="cmd">grep</span> <span class="kw">-C 1</span> <span class="str">'Error'</span> memos.txt</code></pre>
+    </div>
+
+    <div class="ref-card">
+      <h4>grep Quick Reference</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>-i</td><td>Case-insensitive match</td></tr>
+            <tr><td>-v</td><td>Show lines that do NOT match</td></tr>
+            <tr><td>-c</td><td>Count matching lines</td></tr>
+            <tr><td>-n</td><td>Show line numbers</td></tr>
+            <tr><td>-r</td><td>Search all files in a folder recursively</td></tr>
+            <tr><td>-l</td><td>Show only filenames (use with -r)</td></tr>
+            <tr><td>-A n</td><td>Show n lines after each match</td></tr>
+            <tr><td>-B n</td><td>Show n lines before each match</td></tr>
+            <tr><td>-C n</td><td>Show n lines before and after each match</td></tr>
+            <tr><td>-E</td><td>Enable extended regex (+, ?, {n,m})</td></tr>
+            <tr><td>-o</td><td>Print only the matched portion of the line</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p style="margin-top:12px;font-size:.85rem;">
+        <strong>Alternatives:</strong> <code>fgrep</code> = <code>grep -F</code> (plain text, no regex). <code>egrep</code> = <code>grep -E</code> (extended regex).
+      </p>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- Regex -->
+  <section id="regex">
+    <h2><span class="num">2</span> Regex — Describe a Pattern</h2>
+    <p><code>grep 'Kovacs'</code> finds an exact name. Regex lets you describe the <strong>shape</strong> of what you are looking for instead of the exact value.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang">concept</span></div>
+      <pre><code>Exact search  =  "Find the name Kovacs"
+Regex         =  "Find any 10-digit number"
+               =  "Find any email address"</code></pre>
+    </div>
+
+    <h3>2.1 Literal Characters</h3>
+    <p>Normal letters match themselves exactly.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">echo</span> <span class="str">"Error in payment service"</span> | <span class="cmd">grep</span> <span class="str">"payment"</span></code></pre>
+    </div>
+
+    <h3>2.2 The Dot <code>.</code> — Any Single Character</h3>
+    <p><code>.</code> matches exactly one character — a letter, digit, space, or symbol.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmd">echo</span> <span class="str">"cat bat mat rat hat"</span> | <span class="cmd">grep</span> <span class="kw">-o</span> <span class="str">"..t"</span></code></pre>
+    </div>
+    <blockquote><code>..t</code> = any character, any character, then the letter <code>t</code>.</blockquote>
+
+    <h3>2.3 Anchors — <code>^</code> and <code>$</code></h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Anchor</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>^</td><td>Pattern must be at the START of the line</td></tr>
+          <tr><td>$</td><td>Pattern must be at the END of the line</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Lines where "Error" is at the start</span>
+<span class="cmd">grep</span> <span class="str">"^Error"</span> memos.txt
+
+<span class="cmt"># Lines ending with ".txt"</span>
+<span class="cmd">echo</span> <span class="kw">-e</span> <span class="str">"report.txt\nreport.txt.backup"</span> | <span class="cmd">grep</span> <span class="str">"\.txt$"</span></code></pre>
+    </div>
+    <blockquote><code>\.</code> means a literal dot. Without the backslash, <code>.</code> would match any character.</blockquote>
+
+    <h3>2.4 Character Classes <code>[]</code></h3>
+    <p><code>[abc]</code> means: match the letter <code>a</code>, or <code>b</code>, or <code>c</code> — exactly one.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Match c followed by any vowel followed by t</span>
+<span class="cmd">echo</span> <span class="str">"cat bat cot cut"</span> | <span class="cmd">grep</span> <span class="kw">-o</span> <span class="str">"c[aeiou]t"</span>
+
+<span class="cmt"># Negation: [^...] — anything NOT in the set</span>
+<span class="cmd">echo</span> <span class="str">"log1.txt log2.txt logA.txt"</span> | <span class="cmd">grep</span> <span class="kw">-o</span> <span class="str">"log[^0-9].txt"</span>
+
+<span class="cmt"># Ranges: [0-9]+ — one or more digits</span>
+<span class="cmd">grep</span> <span class="kw">-oE</span> <span class="str">"[0-9]+"</span> financial.txt</code></pre>
+    </div>
+
+    <h3>2.5 Quantifiers — How Many Times</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Quantifier</th><th>Meaning</th></tr></thead>
+        <tbody>
+          <tr><td>*</td><td>Zero or more of the previous character</td></tr>
+          <tr><td>+</td><td>One or more (requires -E)</td></tr>
+          <tr><td>{n,m}</td><td>Between n and m times (requires -E)</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># * — zero or more u's (matches both "color" and "colour")</span>
+<span class="cmd">echo</span> <span class="str">"color colour"</span> | <span class="cmd">grep</span> <span class="kw">-o</span> <span class="str">"colou*r"</span>
+
+<span class="cmt"># {n,m} — exactly 2 to 3 repetitions</span>
+<span class="cmd">echo</span> <span class="str">"a aa aaa aaaa"</span> | <span class="cmd">grep</span> <span class="kw">-oE</span> <span class="str">"a{2,3}"</span></code></pre>
+    </div>
+
+    <h3>2.6 Practical Regex Patterns</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Find any phone number (exactly 10 digits)</span>
+<span class="cmd">grep</span> <span class="kw">-oE</span> <span class="str">"[0-9]{10}"</span> memos.txt
+
+<span class="cmt"># Find any email address</span>
+<span class="cmd">grep</span> <span class="kw">-oE</span> <span class="str">"[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}"</span> memos.txt</code></pre>
+    </div>
+
+    <div class="ref-card">
+      <h4>Email Pattern Breakdown</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Part</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>[a-zA-Z0-9._%+-]+</td><td>One or more valid characters before the @</td></tr>
+            <tr><td>@</td><td>The @ symbol (literal)</td></tr>
+            <tr><td>[a-zA-Z0-9.-]+</td><td>The domain name</td></tr>
+            <tr><td>\.</td><td>A literal dot</td></tr>
+            <tr><td>[a-zA-Z]{2,}</td><td>The extension: .net, .com, .in, etc.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- sed -->
+  <section id="sed">
+    <h2><span class="num">3</span> sed — Find, Replace, and Edit</h2>
+    <p><code>sed</code> reads a file line by line, applies edits you specify, and prints the result. By default the original file is <strong>not changed</strong> — <code>sed</code> only shows a preview unless you use <code>-i</code>.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang">syntax</span></div>
+      <pre><code>sed <span class="str">'s/find/replace/'</span> filename</code></pre>
+    </div>
+    <blockquote><code>s</code> = substitute. The three <code>/</code> characters are dividers: command / what to find / what to replace with.</blockquote>
+
+    <h3>3.1 Substitution</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Preview only — fix a typo</span>
+<span class="cmd">sed</span> <span class="str">'s/Kovasc/Kovacs/'</span> memos.txt
+
+<span class="cmt"># Without g: only first occurrence per line</span>
+<span class="cmd">echo</span> <span class="str">"test test test"</span> | <span class="cmd">sed</span> <span class="str">'s/test/TEST/'</span>
+
+<span class="cmt"># g (global): replace ALL occurrences</span>
+<span class="cmd">echo</span> <span class="str">"test test test"</span> | <span class="cmd">sed</span> <span class="str">'s/test/TEST/g'</span>
+
+<span class="cmt"># gi (global + case-insensitive)</span>
+<span class="cmd">echo</span> <span class="str">"Error ERROR error"</span> | <span class="cmd">sed</span> <span class="str">'s/error/FOUND/gi'</span></code></pre>
+    </div>
+
+    <h3>3.2 Deleting Lines</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Delete all lines containing "DRAFT"</span>
+<span class="cmd">sed</span> <span class="str">'/DRAFT/d'</span> memos.txt
+
+<span class="cmt"># Delete line 1</span>
+<span class="cmd">sed</span> <span class="str">'1d'</span> memos.txt
+
+<span class="cmt"># Delete lines 1 through 3</span>
+<span class="cmd">sed</span> <span class="str">'1,3d'</span> memos.txt</code></pre>
+    </div>
+
+    <h3>3.3 Saving Changes to the File (<code>-i</code>)</h3>
+    <div class="callout warn">Always make a backup before using <code>-i</code> — there is no undo.</div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Step 1: Back up the file</span>
+<span class="cmd">cp</span> memos.txt memos_backup.txt
+
+<span class="cmt"># Step 2: Fix the typo and save it</span>
+<span class="cmd">sed</span> <span class="kw">-i</span> <span class="str">'s/Kovasc/Kovacs/'</span> memos.txt
+
+<span class="cmt"># Fix across all .txt files at once</span>
+<span class="cmd">sed</span> <span class="kw">-i</span> <span class="str">'s/Kovasc/Kovacs/g'</span> ~/investigation/<span class="str">*.txt</span></code></pre>
+    </div>
+
+    <h3>3.4 Inserting and Appending Lines</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Insert a line BEFORE line 1</span>
+<span class="cmd">sed</span> <span class="str">'1i\Published: 2024-06-01'</span> memos.txt
+
+<span class="cmt"># Append a line AFTER the last line ($ = last line)</span>
+<span class="cmd">sed</span> <span class="str">'$a\--- End of Document ---'</span> memos.txt</code></pre>
+    </div>
+
+    <div class="ref-card">
+      <h4>sed Quick Reference</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pattern</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>s/old/new/</td><td>Replace first match per line</td></tr>
+            <tr><td>s/old/new/g</td><td>Replace all matches on every line</td></tr>
+            <tr><td>s/old/new/gi</td><td>Case-insensitive, replace all</td></tr>
+            <tr><td>/pattern/d</td><td>Delete lines matching pattern</td></tr>
+            <tr><td>Nd</td><td>Delete line N</td></tr>
+            <tr><td>N,Md</td><td>Delete lines N through M</td></tr>
+            <tr><td>Ni\text</td><td>Insert text before line N</td></tr>
+            <tr><td>$a\text</td><td>Append text after last line</td></tr>
+            <tr><td>-i</td><td>Save changes to file (in-place)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- cut -->
+  <section id="cut">
+    <h2><span class="num">4</span> cut — Extract Specific Columns</h2>
+    <p><code>cut</code> slices out selected columns from each line of a file. Fast and simple for structured files like CSV or TSV.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang">syntax</span></div>
+      <pre><code>cut <span class="kw">-d</span> <span class="str">'delimiter'</span> <span class="kw">-f</span> field_numbers filename</code></pre>
+    </div>
+    <blockquote><code>-d</code> → the character that separates columns &nbsp;|&nbsp; <code>-f</code> → which column numbers to extract</blockquote>
+
+    <h3>4.1 Extract Specific Columns</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Extract columns 1 and 4 (date and amount)</span>
+<span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">','</span> <span class="kw">-f 1,4</span> financial.csv
+
+<span class="cmt"># Extract only column 2 (source names)</span>
+<span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">','</span> <span class="kw">-f 2</span> financial.csv
+
+<span class="cmt"># Extract a range of columns (1 through 3)</span>
+<span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">','</span> <span class="kw">-f 1-3</span> financial.csv</code></pre>
+    </div>
+
+    <h3>4.2 Combining cut and sed with a Pipe</h3>
+    <p>The pipe <code>|</code> passes the output of one command as the input of the next.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Extract date+amount, then mask a value</span>
+<span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">','</span> <span class="kw">-f 1,4</span> financial.csv | <span class="cmd">sed</span> <span class="str">'s/22000/CONFIDENTIAL/'</span>
+
+<span class="cmt"># Extract usernames from /etc/passwd and add a prefix</span>
+<span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">':'</span> <span class="kw">-f 1</span> /etc/passwd | <span class="cmd">sed</span> <span class="str">'s/^/User: /'</span> | <span class="cmd">head</span> <span class="kw">-n 5</span></code></pre>
+    </div>
+
+    <div class="ref-card">
+      <h4>cut Quick Reference</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>-d 'X'</td><td>Set the column separator character</td></tr>
+            <tr><td>-f N</td><td>Extract column N</td></tr>
+            <tr><td>-f N,M</td><td>Extract columns N and M</td></tr>
+            <tr><td>-f N-M</td><td>Extract columns N through M</td></tr>
+            <tr><td>-c N-M</td><td>Extract characters N through M (by position)</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- awk -->
+  <section id="awk">
+    <h2><span class="num">5</span> awk — Process, Filter, and Calculate</h2>
+    <p><code>awk</code> reads a file and sees it as a table: each line is a row, each word is a column. It can print columns, filter rows, and calculate totals — all in one command.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang">syntax</span></div>
+      <pre><code>awk <span class="str">'pattern { action }'</span> filename
+<span class="cmt"># If you omit the pattern, the action runs on every line</span></code></pre>
+    </div>
+
+    <div class="ref-card" style="margin-bottom:20px;">
+      <h4>awk Column Variables</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Variable</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td>$1, $2, $3...</td><td>Column 1, 2, 3...</td></tr>
+            <tr><td>$0</td><td>The entire line</td></tr>
+            <tr><td>$NF</td><td>The last column (regardless of count)</td></tr>
+            <tr><td>NR</td><td>The current line number</td></tr>
+            <tr><td>NF</td><td>The number of columns on this line</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <h3>5.1 Printing Fields</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Print columns 2 and 3 from every line</span>
+<span class="cmd">awk</span> <span class="str">'{ print $2, $3 }'</span> financial.txt
+
+<span class="cmt"># Print date and last column</span>
+<span class="cmd">awk</span> <span class="str">'{ print $1, $NF }'</span> financial.txt</code></pre>
+    </div>
+
+    <h3>5.2 Setting the Field Separator (<code>-F</code>)</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Comma-separated: print date and amount</span>
+<span class="cmd">awk</span> <span class="kw">-F</span> <span class="str">','</span> <span class="str">'{ print $1, $4 }'</span> financial.csv</code></pre>
+    </div>
+
+    <h3>5.3 Pattern Matching — Filter Rows</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Show only Kovacs rows</span>
+<span class="cmd">awk</span> <span class="str">'$2 == "Kovacs" { print $0 }'</span> financial.txt
+
+<span class="cmt"># Show rows where amount is over 10000</span>
+<span class="cmd">awk</span> <span class="str">'$3 > 10000 { print $1, $2, $3 }'</span> financial.txt
+
+<span class="cmt"># Filter rows that contain a word</span>
+<span class="cmd">awk</span> <span class="str">'/consulting/ { print $0 }'</span> financial.txt</code></pre>
+    </div>
+
+    <h3>5.4 Variables and Calculations</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+      <pre><code><span class="cmt"># Sum all payments to Kovacs</span>
+<span class="cmd">awk</span> <span class="str">'$2 == "Kovacs" { total += $3 } END { print "Total paid to Kovacs:", total }'</span> financial.txt
+
+<span class="cmt"># Count total number of rows</span>
+<span class="cmd">awk</span> <span class="str">'{ count++ } END { print "Number of payments:", count }'</span> financial.txt
+
+<span class="cmt"># Skip header row (NR > 1), show CSV amounts over 5000</span>
+<span class="cmd">awk</span> <span class="kw">-F</span> <span class="str">','</span> <span class="str">'NR > 1 && $4 > 5000 { print $2, $4 }'</span> financial.csv</code></pre>
+    </div>
+    <blockquote><code>total += $3</code> adds column 3 to a running total on every line. <code>END { ... }</code> runs once after the last line.</blockquote>
+  </section>
+
+  <hr />
+
+  <!-- Full reference -->
+  <section id="reference">
+    <h2><span class="num">6</span> Complete Command Reference</h2>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td>grep 'word' file</td><td>Find lines containing the word</td></tr>
+          <tr><td>grep -i 'word' file</td><td>Case-insensitive match</td></tr>
+          <tr><td>grep -n 'word' file</td><td>Show line numbers</td></tr>
+          <tr><td>grep -c 'word' file</td><td>Count matching lines</td></tr>
+          <tr><td>grep -v 'word' file</td><td>Lines that do NOT match</td></tr>
+          <tr><td>grep -r 'word' dir/</td><td>Search all files in folder recursively</td></tr>
+          <tr><td>grep -rl 'word' dir/</td><td>Only show filenames (not matching lines)</td></tr>
+          <tr><td>grep -A 2 'word' file</td><td>Match + 2 lines after</td></tr>
+          <tr><td>grep -B 1 'word' file</td><td>1 line before + match</td></tr>
+          <tr><td>grep -C 1 'word' file</td><td>1 line before, match, 1 line after</td></tr>
+          <tr><td>grep -oE '[0-9]{10}' file</td><td>Print only the matched 10-digit number</td></tr>
+          <tr><td>sed 's/old/new/' file</td><td>Replace first match per line</td></tr>
+          <tr><td>sed 's/old/new/g' file</td><td>Replace all matches</td></tr>
+          <tr><td>sed 's/old/new/gi' file</td><td>Case-insensitive, replace all</td></tr>
+          <tr><td>sed -i 's/old/new/g' file</td><td>Save changes to file</td></tr>
+          <tr><td>sed '/word/d' file</td><td>Delete lines matching pattern</td></tr>
+          <tr><td>sed '1d' file</td><td>Delete line 1</td></tr>
+          <tr><td>sed '1,3d' file</td><td>Delete lines 1 through 3</td></tr>
+          <tr><td>sed '1i\text' file</td><td>Insert text before line 1</td></tr>
+          <tr><td>sed '$a\text' file</td><td>Append text after last line</td></tr>
+          <tr><td>cut -d',' -f 1,4 file</td><td>Extract columns 1 and 4 (comma-separated)</td></tr>
+          <tr><td>cut -d',' -f 1-3 file</td><td>Extract columns 1 through 3</td></tr>
+          <tr><td>awk '{print $2}' file</td><td>Print column 2 from each line</td></tr>
+          <tr><td>awk -F',' '{print $2}' file</td><td>Print column 2 from comma-separated file</td></tr>
+          <tr><td>awk '$2=="Kovacs"{print}' file</td><td>Filter rows where column 2 equals "Kovacs"</td></tr>
+          <tr><td>awk '$3>10000{print}' file</td><td>Filter rows where column 3 &gt; 10000</td></tr>
+          <tr><td>awk '{total+=$3}END{print total}' file</td><td>Sum all values in column 3</td></tr>
+          <tr><td>awk '{count++}END{print count}' file</td><td>Count total number of rows</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- Exercises -->
+  <section id="exercises">
+    <h2><span class="num">7</span> Practice Exercises</h2>
+    <p>Try these yourself. Don't just read them.</p>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="ex-num">Exercise 1</span>
+        <span class="ex-title">grep</span>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+        <pre><code><span class="cmt"># Find all lines containing "Error"</span>
+<span class="cmd">grep</span> <span class="str">'Error'</span> memos.txt
+
+<span class="cmt"># Count how many lines contain "Kovacs"</span>
+<span class="cmd">grep</span> <span class="kw">-c</span> <span class="str">'Kovacs'</span> memos.txt
+
+<span class="cmt"># Show line numbers for every "consulting" match</span>
+<span class="cmd">grep</span> <span class="kw">-n</span> <span class="str">'consulting'</span> financial.txt
+
+<span class="cmt"># Find lines that do NOT contain "consulting"</span>
+<span class="cmd">grep</span> <span class="kw">-v</span> <span class="str">'consulting'</span> financial.txt
+
+<span class="cmt"># Search both files at once</span>
+<span class="cmd">grep</span> <span class="kw">-r</span> <span class="str">'Smith'</span> ~/investigation/</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="ex-num">Exercise 2</span>
+        <span class="ex-title">Regex</span>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+        <pre><code><span class="cmt"># Find the phone number in memos.txt</span>
+<span class="cmd">grep</span> <span class="kw">-oE</span> <span class="str">'[0-9]{10}'</span> memos.txt
+
+<span class="cmt"># Find the email address</span>
+<span class="cmd">grep</span> <span class="kw">-oE</span> <span class="str">'[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'</span> memos.txt
+
+<span class="cmt"># Find lines starting with "2024-04"</span>
+<span class="cmd">grep</span> <span class="str">'^2024-04'</span> financial.txt
+
+<span class="cmt"># Find lines that start with "Error"</span>
+<span class="cmd">grep</span> <span class="str">'^Error'</span> memos.txt</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="ex-num">Exercise 3</span>
+        <span class="ex-title">sed</span>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+        <pre><code><span class="cmt"># Preview: replace "consulting" with "CONSULTING" on every line</span>
+<span class="cmd">sed</span> <span class="str">'s/consulting/CONSULTING/g'</span> financial.txt
+
+<span class="cmt"># Preview: delete all DRAFT lines</span>
+<span class="cmd">sed</span> <span class="str">'/DRAFT/d'</span> memos.txt
+
+<span class="cmt"># Preview: add a header before line 1</span>
+<span class="cmd">sed</span> <span class="str">'1i\=== Investigation Report ==='</span> memos.txt
+
+<span class="cmt"># Save: fix the typo (make a backup first!)</span>
+<span class="cmd">cp</span> memos.txt memos_backup.txt
+<span class="cmd">sed</span> <span class="kw">-i</span> <span class="str">'s/Kovasc/Kovacs/'</span> memos.txt</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="ex-num">Exercise 4</span>
+        <span class="ex-title">cut</span>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+        <pre><code><span class="cmt"># Extract only the source names from financial.csv</span>
+<span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">','</span> <span class="kw">-f 2</span> financial.csv
+
+<span class="cmt"># Extract date and amount</span>
+<span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">','</span> <span class="kw">-f 1,4</span> financial.csv
+
+<span class="cmt"># Extract first three columns</span>
+<span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">','</span> <span class="kw">-f 1-3</span> financial.csv
+
+<span class="cmt"># Extract names, then remove the header word "source"</span>
+<span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">','</span> <span class="kw">-f 2</span> financial.csv | <span class="cmd">grep</span> <span class="kw">-v</span> <span class="str">'source'</span></code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="ex-num">Exercise 5</span>
+        <span class="ex-title">awk</span>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+        <pre><code><span class="cmt"># Print name and amount from financial.txt</span>
+<span class="cmd">awk</span> <span class="str">'{ print $2, $3 }'</span> financial.txt
+
+<span class="cmt"># Show only Smith's payments</span>
+<span class="cmd">awk</span> <span class="str">'$2 == "Smith" { print $0 }'</span> financial.txt
+
+<span class="cmt"># Calculate total paid to Smith</span>
+<span class="cmd">awk</span> <span class="str">'$2 == "Smith" { total += $3 } END { print "Smith total:", total }'</span> financial.txt
+
+<span class="cmt"># Show all payments over 5000 (CSV, skip header)</span>
+<span class="cmd">awk</span> <span class="kw">-F</span> <span class="str">','</span> <span class="str">'NR > 1 && $4 > 5000 { print $2, $4 }'</span> financial.csv</code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <span class="ex-num">Bonus</span>
+        <span class="ex-title">Pipeline Challenge</span>
+      </div>
+      <div class="code-block">
+        <div class="code-header"><span class="lang bash">bash</span><button class="copy-btn" onclick="copy(this)">copy</button></div>
+        <pre><code><span class="cmt"># Extract Kovacs rows, get name and amount, sort by amount</span>
+<span class="cmd">grep</span> <span class="str">'Kovacs'</span> financial.csv | <span class="cmd">cut</span> <span class="kw">-d</span> <span class="str">','</span> <span class="kw">-f 2,4</span> | <span class="cmd">sort</span> <span class="kw">-t</span> <span class="str">','</span> <span class="kw">-k 2 -n</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <hr />
+
+  <!-- Quiz -->
+  <section id="quiz">
+    <h2><span class="num">8</span> Quick Knowledge Check</h2>
+    <p>Try answering these without looking above. Click to reveal the answer.</p>
+
+    <ul class="qa-list">
+      <li><details><summary>1. Which flag makes grep case-insensitive?</summary><div class="answer"><code>-i</code></div></details></li>
+      <li><details><summary>2. What does grep -v do?</summary><div class="answer">Shows lines that do <strong>NOT</strong> match the pattern.</div></details></li>
+      <li><details><summary>3. What does grep -c return?</summary><div class="answer">A single number — how many lines matched.</div></details></li>
+      <li><details><summary>4. What is the difference between grep 'Error' and grep '^Error'?</summary><div class="answer">Without <code>^</code>: finds "Error" anywhere on the line. With <code>^Error</code>: only lines where "Error" is the very first word.</div></details></li>
+      <li><details><summary>5. What does ^ mean inside square brackets like [^0-9]?</summary><div class="answer">NOT — match any character that is <strong>not</strong> a digit.</div></details></li>
+      <li><details><summary>6. What does . mean in regex?</summary><div class="answer">Any single character (letter, digit, space, or symbol).</div></details></li>
+      <li><details><summary>7. What does {n,m} mean in regex?</summary><div class="answer">The previous character must appear between n and m times.</div></details></li>
+      <li><details><summary>8. What does sed 's/old/new/' do by default (without g)?</summary><div class="answer">Only the <strong>first occurrence</strong> on each line is replaced.</div></details></li>
+      <li><details><summary>9. What flag saves sed changes back to the original file?</summary><div class="answer"><code>-i</code></div></details></li>
+      <li><details><summary>10. Why should you always make a backup before using sed -i?</summary><div class="answer"><code>sed -i</code> overwrites the file with no undo. A backup is the only recovery option if you make a mistake.</div></details></li>
+      <li><details><summary>11. What does -d stand for in cut?</summary><div class="answer">Delimiter — the character that separates columns.</div></details></li>
+      <li><details><summary>12. What does -f 1-3 extract?</summary><div class="answer">Columns 1 through 3.</div></details></li>
+      <li><details><summary>13. In awk, what is $NF?</summary><div class="answer">The last field on the current line, regardless of how many columns there are.</div></details></li>
+      <li><details><summary>14. What does NR > 1 do when used as an awk pattern?</summary><div class="answer">It skips the first line — useful for skipping CSV headers.</div></details></li>
+      <li><details><summary>15. What is the difference between { } and END { } in awk?</summary><div class="answer"><code>{ }</code> runs for every line. <code>END { }</code> runs once after the last line is processed. Use <code>END</code> for totals and summaries.</div></details></li>
+      <li><details><summary>16. Which command can count rows? Which can sum a column?</summary><div class="answer"><code>awk '{count++} END{print count}'</code> counts rows. <code>awk '{total+=$3} END{print total}'</code> sums column 3.</div></details></li>
+      <li><details><summary>17. What is the difference between cut and awk for column extraction?</summary><div class="answer"><code>cut</code> extracts fixed columns. <code>awk</code> can extract columns <strong>AND</strong> filter rows <strong>AND</strong> calculate — all in one command.</div></details></li>
+    </ul>
+  </section>
+
+  <div class="footer">
+    <p>The best way to remember these commands is to use them on real files.</p>
+    <p>Run the exercises, modify them, and try combining the tools. <strong>Happy Learning!</strong></p>
+  </div>
+
+  <div class="footer-card">
+    <img class="footer-avatar" src="nensi-ravaliya.jpg" alt="Nensi Ravaliya" />
+    <div class="footer-name">Nensi Ravaliya</div>
+    <div class="footer-tagline">DevOps, Cloud & Agentic AI Educator</div>
+
+    <div class="social-grid">
+      <a class="s-linkedin" href="https://www.linkedin.com/in/nencyravaliya28/" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+        LinkedIn
+      </a>
+      <a class="s-youtube" href="https://www.youtube.com/@nensi1107?sub_confirmation=1" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 00-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 00.502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 002.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 002.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+        YouTube
+      </a>
+      <a class="s-github" href="https://github.com/Nency-Ravaliya" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        GitHub
+      </a>
+      <a class="s-instagram" href="https://instagram.com/nensiravaliya" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 100 12.324 6.162 6.162 0 000-12.324zM12 16a4 4 0 110-8 4 4 0 010 8zm6.406-11.845a1.44 1.44 0 100 2.881 1.44 1.44 0 000-2.881z"/></svg>
+        Instagram
+      </a>
+      <a class="s-udemy" href="https://www.udemy.com/user/nensi-markhibhai-ravaliya/" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0L5.81 3.573v3.574l6.19-3.574 6.19 3.574V3.573zM5.81 10.148v8.144c0 1.085.88 1.968 1.968 1.968h8.444c1.088 0 1.968-.883 1.968-1.968v-8.144c0-1.085-.88-1.968-1.968-1.968H7.778c-1.088 0-1.968.883-1.968 1.968zm6.242 7.1L9.59 15.456V11.14l2.462 1.393 2.462-1.393v4.316z"/></svg>
+        Udemy
+      </a>
+      <a class="s-x" href="https://twitter.com/NencyRavaliya" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+        X / Twitter
+      </a>
+      <a class="s-linktree" href="https://linktr.ee/nensiravaliya" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M7.953 15.066c-.08.163-.08.324-.08.486.08.517.528.897 1.052.897h2.107v5.364c0 .163 0 .325.08.487.16.487.649.814 1.215.736.486-.08.891-.568.891-1.059v-5.528h2.107c.527 0 .975-.38 1.055-.897.08-.498-.244-.98-.73-1.14l-3.405-1.055-3.404 1.055c-.33.095-.644.33-.888.654zm8.586-5.586l-3.566-1.097L16.46 7.3c.405-.163.648-.568.648-.977 0-.082 0-.163-.082-.244-.08-.405-.484-.73-.893-.73h-5.26c-.409 0-.813.325-.893.73-.082.406.08.812.489.976l3.404 1.056-3.566 1.097c-.405.163-.648.568-.648.977 0 .082 0 .163.082.244.08.406.484.73.893.73h5.26c.409 0 .813-.325.893-.73.082-.406-.08-.812-.489-.976l-.162-.082z"/></svg>
+        Linktree
+      </a>
+      <a class="s-portfolio" href="https://www.nensiravaliya.com/" target="_blank" rel="noopener">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 014 10 15.3 15.3 0 01-4 10 15.3 15.3 0 01-4-10 15.3 15.3 0 014-10z"/></svg>
+        Portfolio
+      </a>
+    </div>
+
+    <div class="footer-copy">© 2026 Nensi Ravaliya</div>
+  </div>
+
+</main>
+
+<script>
+  function copy(btn) {
+    const code = btn.closest('.code-block').querySelector('pre').innerText;
+    navigator.clipboard.writeText(code).then(() => {
+      btn.textContent = 'copied!';
+      setTimeout(() => btn.textContent = 'copy', 1500);
+    });
+  }
+
+  // Highlight active nav link on scroll
+  const sections = document.querySelectorAll('section[id], div[id]');
+  const links = document.querySelectorAll('nav a');
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`nav a[href="#${e.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
