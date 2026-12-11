@@ -539,6 +539,200 @@
       .hero h1 { font-size: 1.8rem; }
     }
 
+    /* ═══════════════════════════════════════════
+       PRINT / PDF — white professional theme
+       Used by: Chrome headless PDF + browser print
+    ═══════════════════════════════════════════ */
+    @media print {
+      @page {
+        size: A4;
+        margin: 16mm 18mm 16mm 18mm;
+      }
+
+      /* ── Color overrides ── */
+      :root {
+        --bg:              #ffffff;
+        --surface:         #f5f7fa;
+        --surface2:        #edf0f4;
+        --border:          #d1d5db;
+        --accent:          #5b4de0;
+        --accent2:         #0284c7;
+        --green:           #16a34a;
+        --yellow:          #b45309;
+        --red:             #dc2626;
+        --text:            #111827;
+        --muted:           #4b5563;
+        --code-bg:         #f8fafc;
+        --inline-code-bg:  #f1f5f9;
+      }
+
+      body {
+        background: #fff;
+        color: #111827;
+        font-size: 10.5pt;
+        line-height: 1.65;
+        display: block;
+      }
+
+      /* ── Hide sidebar ── */
+      nav { display: none !important; }
+
+      /* ── Fix main layout ── */
+      main {
+        margin-left: 0 !important;
+        max-width: 100% !important;
+        padding: 0 !important;
+      }
+
+      /* ── Hero ── */
+      .hero {
+        margin-bottom: 32px;
+        padding-bottom: 24px;
+        border-bottom-color: #d1d5db;
+      }
+      .hero .badge {
+        background: rgba(91,77,224,.08) !important;
+        color: #5b4de0 !important;
+        border-color: rgba(91,77,224,.25) !important;
+      }
+      .hero h1 {
+        background: none !important;
+        -webkit-text-fill-color: #111827 !important;
+        color: #111827 !important;
+        font-size: 22pt;
+      }
+      .hero p { color: #4b5563 !important; }
+      .pill { background: #edf0f4 !important; border-color: #d1d5db !important; }
+      .pill.cron  { color: #0284c7 !important; }
+      .pill.at    { color: #be185d !important; }
+      .pill.sort  { color: #16a34a !important; }
+      .pill.uniq  { color: #b45309 !important; }
+      .pill.wc    { color: #7c3aed !important; }
+      .pill.tr    { color: #c2410c !important; }
+
+      /* ── Section headings ── */
+      h2 { color: #111827 !important; page-break-after: avoid; }
+      h2 .num { background: #5b4de0 !important; }
+      h3 {
+        color: #111827 !important;
+        border-left-color: #5b4de0 !important;
+        page-break-after: avoid;
+      }
+      p  { color: #4b5563 !important; }
+      strong { color: #111827 !important; }
+      blockquote {
+        background: rgba(2,132,199,.05) !important;
+        border-left-color: #0284c7 !important;
+        color: #374151 !important;
+      }
+
+      /* ── Code blocks ── */
+      .code-block {
+        background: #f8fafc !important;
+        border-color: #d1d5db !important;
+        page-break-inside: avoid;
+      }
+      .code-header { background: #edf0f4 !important; border-bottom-color: #d1d5db !important; }
+      .code-header .lang        { color: #6b7280 !important; }
+      .code-header .lang.bash   { color: #16a34a !important; }
+      .code-header .lang.output { color: #b45309 !important; }
+      .code-header .lang.syntax { color: #0284c7 !important; }
+      pre code   { color: #111827 !important; }
+      .kw        { color: #7c3aed !important; }
+      .str       { color: #16a34a !important; }
+      .cmd       { color: #0284c7 !important; }
+      .cmt       { color: #9ca3af !important; font-style: italic; }
+      .num       { color: #d97706 !important; }
+      .out-line  { color: #4b5563 !important; }
+      code {
+        background: #f1f5f9 !important;
+        color: #0284c7 !important;
+      }
+      .copy-btn { display: none !important; }
+
+      /* ── Tables ── */
+      thead th {
+        background: #edf0f4 !important;
+        color: #111827 !important;
+        border-bottom-color: #d1d5db !important;
+      }
+      tbody td { color: #4b5563 !important; border-bottom-color: #e5e7eb !important; }
+      tbody tr:hover td { background: transparent !important; }
+
+      /* ── Callouts ── */
+      .callout.tip  {
+        background: rgba(22,163,74,.06) !important;
+        border-color: rgba(22,163,74,.25) !important;
+        color: #15803d !important;
+      }
+      .callout.warn {
+        background: rgba(220,38,38,.06) !important;
+        border-color: rgba(220,38,38,.25) !important;
+        color: #b91c1c !important;
+      }
+      .callout.info {
+        background: rgba(2,132,199,.06) !important;
+        border-color: rgba(2,132,199,.25) !important;
+        color: #0369a1 !important;
+      }
+      .callout { page-break-inside: avoid; }
+
+      /* ── Reference cards ── */
+      .ref-card {
+        background: #f8fafc !important;
+        border-color: #d1d5db !important;
+        page-break-inside: avoid;
+      }
+      .ref-card h4 { color: #111827 !important; }
+
+      /* ── Exercise cards ── */
+      .exercise {
+        background: #f8fafc !important;
+        border-color: #d1d5db !important;
+        page-break-inside: avoid;
+      }
+      .exercise-header { background: #edf0f4 !important; border-bottom-color: #d1d5db !important; }
+      .ex-title { color: #111827 !important; }
+
+      /* ── Cron visual ── */
+      .cron-visual {
+        background: #f8fafc !important;
+        border-color: #d1d5db !important;
+      }
+      .cron-visual .field .sym   { color: #5b4de0 !important; }
+      .cron-visual .field .label { color: #6b7280 !important; }
+
+      /* ── Q&A ── */
+      .qa-list details {
+        background: #f8fafc !important;
+        border-color: #d1d5db !important;
+        page-break-inside: avoid;
+      }
+      .qa-list summary { color: #111827 !important; }
+      .qa-list .answer {
+        color: #4b5563 !important;
+        border-top-color: #d1d5db !important;
+      }
+
+      /* ── Footer text (keep the "Happy Learning" message) ── */
+      .footer { color: #9ca3af !important; border-top-color: #e5e7eb !important; }
+      .footer strong { color: #5b4de0 !important; }
+
+      /* ── Hide the in-page social card — a dedicated page is appended instead ── */
+      .footer-card { display: none !important; }
+
+      /* ── Page breaks: each major section starts a new page ── */
+      #cron, #at, #sort, #uniq, #wc, #tr, #pipelines, #exercises, #quiz {
+        page-break-before: always;
+      }
+      .hero { page-break-before: avoid; }
+      h2, h3 { page-break-after: avoid; }
+
+      /* ── Misc ── */
+      a   { color: #5b4de0 !important; }
+      hr  { border-top-color: #e5e7eb !important; }
+    }
+
     /* ── Cron syntax visual ── */
     .cron-visual {
       background: var(--code-bg);
