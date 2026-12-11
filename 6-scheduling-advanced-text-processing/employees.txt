@@ -1,0 +1,10 @@
+Alice Marketing 45000
+Charlie Engineering 72000
+Bob HR 38000
+Diana Engineering 68000
+Alice Marketing 45000
+Eve Sales 52000
+Bob HR 38000
+Frank Engineering 85000
+Grace Sales 52000
+Hank HR 41000

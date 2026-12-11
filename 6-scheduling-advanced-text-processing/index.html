@@ -1,0 +1,1366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scheduling &amp; Advanced Text Processing — Linux Mastery</title>
+  <style>
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3450;
+      --accent: #7c6af7;
+      --accent2: #4fc3f7;
+      --green: #4ade80;
+      --yellow: #fbbf24;
+      --red: #f87171;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --code-bg: #12141e;
+      --inline-code-bg: #252842;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.7;
+      display: flex;
+    }
+
+    /* ── Sidebar ── */
+    nav {
+      position: fixed;
+      top: 0; left: 0;
+      width: 240px;
+      height: 100vh;
+      background: var(--surface);
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 24px 0;
+      z-index: 10;
+    }
+
+    nav .logo {
+      padding: 0 20px 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    nav .logo span {
+      display: block;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 4px;
+    }
+
+    nav .logo strong {
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    nav a {
+      display: block;
+      padding: 7px 20px;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      transition: color .15s, background .15s;
+      border-left: 2px solid transparent;
+    }
+
+    nav a:hover, nav a.active {
+      color: var(--accent);
+      background: rgba(124,106,247,.08);
+      border-left-color: var(--accent);
+    }
+
+    nav .section-label {
+      padding: 14px 20px 4px;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      color: #4a5568;
+      font-weight: 600;
+    }
+
+    /* ── Main content ── */
+    main {
+      margin-left: 240px;
+      max-width: 900px;
+      padding: 48px 56px;
+      width: 100%;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      margin-bottom: 48px;
+      padding-bottom: 32px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero .badge {
+      display: inline-block;
+      background: rgba(124,106,247,.15);
+      color: var(--accent);
+      border: 1px solid rgba(124,106,247,.3);
+      border-radius: 20px;
+      padding: 4px 14px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .6px;
+      margin-bottom: 16px;
+    }
+
+    .hero h1 {
+      font-size: 2.4rem;
+      font-weight: 800;
+      line-height: 1.2;
+      background: linear-gradient(135deg, #fff 0%, var(--accent) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 12px;
+    }
+
+    .hero p {
+      color: var(--muted);
+      font-size: 1.05rem;
+      max-width: 600px;
+    }
+
+    .tool-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+    }
+
+    .pill {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+    }
+
+    .pill.cron  { color: #4fc3f7; }
+    .pill.at    { color: #f9a8d4; }
+    .pill.sort  { color: #86efac; }
+    .pill.uniq  { color: #fde68a; }
+    .pill.wc    { color: #c4b5fd; }
+    .pill.tr    { color: #fb923c; }
+
+    /* ── Sections ── */
+    section { margin-bottom: 56px; }
+
+    h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    h2 .num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      background: var(--accent);
+      color: white;
+      border-radius: 8px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+
+    h3 {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text);
+      margin: 28px 0 12px;
+      padding-left: 12px;
+      border-left: 3px solid var(--accent);
+    }
+
+    p { color: var(--muted); margin-bottom: 14px; }
+    strong { color: var(--text); }
+
+    blockquote {
+      background: rgba(79,195,247,.06);
+      border-left: 3px solid var(--accent2);
+      border-radius: 0 8px 8px 0;
+      padding: 12px 16px;
+      margin: 14px 0;
+      color: var(--muted);
+      font-size: .9rem;
+    }
+
+    /* ── Code blocks ── */
+    .code-block {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 14px 0;
+    }
+
+    .code-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 14px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .code-header .lang {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .code-header .lang.bash   { color: var(--green); }
+    .code-header .lang.output { color: var(--yellow); }
+    .code-header .lang.syntax { color: var(--accent2); }
+
+    .copy-btn {
+      background: none;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      color: var(--muted);
+      font-size: 11px;
+      padding: 3px 10px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+
+    .copy-btn:hover { background: var(--border); color: var(--text); }
+
+    pre {
+      padding: 16px;
+      overflow-x: auto;
+      font-size: .85rem;
+      line-height: 1.65;
+    }
+
+    pre code {
+      font-family: 'SF Mono', 'Fira Code', 'Fira Mono', Consolas, monospace;
+      color: var(--text);
+    }
+
+    .kw  { color: #c4b5fd; }
+    .str { color: #86efac; }
+    .cmd { color: #4fc3f7; }
+    .cmt { color: #4a5568; font-style: italic; }
+    .num { color: #fde68a; }
+    .out-line { color: #94a3b8; }
+
+    code {
+      background: var(--inline-code-bg);
+      color: var(--accent2);
+      border-radius: 4px;
+      padding: 2px 6px;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: .88em;
+    }
+
+    /* ── Tables ── */
+    .table-wrap { overflow-x: auto; margin: 16px 0; }
+
+    table { width: 100%; border-collapse: collapse; font-size: .9rem; }
+
+    thead th {
+      background: var(--surface2);
+      color: var(--text);
+      font-weight: 600;
+      text-align: left;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--border);
+    }
+
+    tbody td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      color: var(--muted);
+    }
+
+    tbody tr:hover td { background: rgba(255,255,255,.02); }
+
+    /* ── Callouts ── */
+    .callout {
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 16px 0;
+      font-size: .9rem;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .callout .icon { font-size: 1.1rem; flex-shrink: 0; margin-top: 1px; }
+
+    .callout.tip {
+      background: rgba(74,222,128,.07);
+      border: 1px solid rgba(74,222,128,.2);
+      color: #86efac;
+    }
+
+    .callout.warn {
+      background: rgba(248,113,113,.07);
+      border: 1px solid rgba(248,113,113,.2);
+      color: #fca5a5;
+    }
+
+    .callout.info {
+      background: rgba(79,195,247,.07);
+      border: 1px solid rgba(79,195,247,.2);
+      color: #93c5fd;
+    }
+
+    /* ── Reference cards ── */
+    .ref-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin: 16px 0;
+    }
+
+    .ref-card h4 {
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    /* ── Exercise cards ── */
+    .exercise {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      margin: 16px 0;
+    }
+
+    .exercise-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 18px;
+      background: var(--surface2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ex-num {
+      background: var(--accent);
+      color: white;
+      border-radius: 6px;
+      width: 28px;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .ex-title { font-weight: 600; font-size: .95rem; }
+
+    .exercise > .code-block { margin: 16px; border-radius: 8px; }
+    .exercise > p { padding: 0 18px; }
+
+    /* ── Q&A ── */
+    .qa-list { list-style: none; }
+
+    .qa-list li { margin-bottom: 10px; }
+
+    .qa-list details {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    .qa-list summary {
+      padding: 13px 18px;
+      cursor: pointer;
+      font-size: .95rem;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      user-select: none;
+    }
+
+    .qa-list summary::before {
+      content: 'Q';
+      background: var(--accent);
+      color: white;
+      border-radius: 5px;
+      width: 22px;
+      height: 22px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .qa-list .answer {
+      padding: 12px 18px 14px 50px;
+      color: var(--muted);
+      font-size: .9rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* ── Footer ── */
+    .footer-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+      display: flex;
+      gap: 24px;
+      align-items: center;
+      margin-top: 48px;
+    }
+
+    .footer-card img {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      flex-shrink: 0;
+    }
+
+    .footer-card h3 { color: var(--text); font-size: 1.1rem; margin-bottom: 4px; }
+    .footer-card p { color: var(--muted); font-size: .9rem; margin-bottom: 12px; }
+
+    .social-links { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .social-links a {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      text-decoration: none;
+      border-radius: 6px;
+      padding: 5px 12px;
+      font-size: 12px;
+      transition: all .15s;
+    }
+
+    .social-links a:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ── Cron syntax visual ── */
+    .cron-visual {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 16px 0;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: .9rem;
+      overflow-x: auto;
+    }
+
+    .cron-visual .fields {
+      display: flex;
+      gap: 20px;
+      margin-bottom: 10px;
+    }
+
+    .cron-visual .field {
+      text-align: center;
+      min-width: 60px;
+    }
+
+    .cron-visual .field .sym {
+      font-size: 1.4rem;
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .cron-visual .field .label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ── Sidebar Navigation ── -->
+<nav>
+  <div class="logo">
+    <span>Session 6</span>
+    <strong>Scheduling &amp; Text Processing</strong>
+  </div>
+
+  <div class="section-label">Setup</div>
+  <a href="#setup">Practice Files</a>
+
+  <div class="section-label">Scheduling</div>
+  <a href="#cron">cron — Recurring Tasks</a>
+  <a href="#at">at — One-Time Tasks</a>
+
+  <div class="section-label">Text Processing</div>
+  <a href="#sort">sort — Sort Lines</a>
+  <a href="#uniq">uniq — Duplicates</a>
+  <a href="#wc">wc — Count</a>
+  <a href="#tr">tr — Transform</a>
+
+  <div class="section-label">Combine</div>
+  <a href="#pipelines">Pipelines</a>
+  <a href="#exercises">Exercises</a>
+  <a href="#quiz">Knowledge Check</a>
+</nav>
+
+<!-- ── Main Content ── -->
+<main>
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="badge">Session 6 — Linux DevOps</div>
+    <h1>Scheduling &amp; Advanced Text Processing</h1>
+    <p>Automate tasks with cron and at, then sort, deduplicate, count, and transform text — all from the terminal.</p>
+    <div class="tool-pills">
+      <span class="pill cron">cron</span>
+      <span class="pill at">at</span>
+      <span class="pill sort">sort</span>
+      <span class="pill uniq">uniq</span>
+      <span class="pill wc">wc</span>
+      <span class="pill tr">tr</span>
+    </div>
+  </div>
+
+  <!-- Setup -->
+  <section id="setup">
+    <h2><span class="num">0</span> Setup — Create the Practice Files</h2>
+    <p>Run these once. All examples in this guide use these three files.</p>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">mkdir</span> <span class="kw">-p</span> ~/teamwork &amp;&amp; <span class="cmd">cd</span> ~/teamwork
+
+<span class="cmd">cat</span> <span class="str">&gt; employees.txt &lt;&lt; 'EOF'</span>
+Alice Marketing 45000
+Charlie Engineering 72000
+Bob HR 38000
+Diana Engineering 68000
+Alice Marketing 45000
+Eve Sales 52000
+Bob HR 38000
+Frank Engineering 85000
+Grace Sales 52000
+Hank HR 41000
+EOF
+
+<span class="cmd">cat</span> <span class="str">&gt; tasks.txt &lt;&lt; 'EOF'</span>
+Complete report
+Send email
+Complete report
+Attend meeting
+Send email
+Review document
+Complete report
+Attend meeting
+Review document
+Send email
+EOF
+
+<span class="cmd">cat</span> <span class="str">&gt; message.txt &lt;&lt; 'EOF'</span>
+hello world this is a test
+PLEASE REPLY ASAP
+the   quick   brown   fox
+convert this line please
+EOF</code></pre>
+    </div>
+  </section>
+
+  <!-- cron -->
+  <section id="cron">
+    <h2><span class="num">1</span> cron — Scheduled Recurring Tasks</h2>
+    <p><strong>Analogy:</strong> Your phone alarm rings at 7am every day. You set it once. <code>cron</code> does the same for Linux tasks — set it once, it runs forever on schedule.</p>
+
+    <h3>The 5-Field Syntax</h3>
+
+    <div class="cron-visual">
+      <div class="fields">
+        <div class="field"><div class="sym">*</div><div class="label">Minute<br>0–59</div></div>
+        <div class="field"><div class="sym">*</div><div class="label">Hour<br>0–23</div></div>
+        <div class="field"><div class="sym">*</div><div class="label">Day/Month<br>1–31</div></div>
+        <div class="field"><div class="sym">*</div><div class="label">Month<br>1–12</div></div>
+        <div class="field"><div class="sym">*</div><div class="label">Day/Week<br>0=Sun</div></div>
+        <div class="field" style="text-align:left; min-width:120px;"><div class="sym" style="color:var(--green);">command</div><div class="label">What to run</div></div>
+      </div>
+      <div style="color:var(--muted); font-size:.82rem;">A <span style="color:var(--accent);">*</span> means "every" — every minute, every hour, every day, every month, every weekday</div>
+    </div>
+
+    <h3>Common Schedule Patterns</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Expression</th><th>When it runs</th></tr></thead>
+        <tbody>
+          <tr><td><code>* * * * *</code></td><td>Every minute</td></tr>
+          <tr><td><code>0 * * * *</code></td><td>Every hour (at :00)</td></tr>
+          <tr><td><code>0 9 * * *</code></td><td>Every day at 9:00 AM</td></tr>
+          <tr><td><code>0 9 * * 1</code></td><td>Every Monday at 9:00 AM</td></tr>
+          <tr><td><code>0 0 1 * *</code></td><td>Midnight on the 1st of every month</td></tr>
+          <tr><td><code>*/15 * * * *</code></td><td>Every 15 minutes</td></tr>
+          <tr><td><code>30 18 * * 5</code></td><td>Every Friday at 6:30 PM</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>crontab -l — List all cron jobs</h3>
+    <p><code>-l</code> lists every scheduled job in your crontab file.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">crontab</span> <span class="kw">-l</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">no crontab for root</span></code></pre>
+    </div>
+
+    <h3>crontab -e — Add a cron job</h3>
+    <p><code>-e</code> opens your crontab file in a text editor. Add a line, save, and exit — the job is scheduled.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">crontab</span> <span class="kw">-e</span>
+<span class="cmt"># Type this line in the editor, save and exit:</span>
+<span class="str">* * * * * echo "cron ran at: $(date)" &gt;&gt; ~/teamwork/cron_log.txt</span></code></pre>
+    </div>
+
+    <p>Wait 2 minutes, then check the log:</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">cat</span> ~/teamwork/cron_log.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">cron ran at: Thu Dec 11 21:16:01 UTC 2026</span>
+<span class="out-line">cron ran at: Thu Dec 11 21:17:01 UTC 2026</span></code></pre>
+    </div>
+
+    <h3>Verify cron ran — check the system log</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="str">CRON</span> /var/log/syslog | <span class="cmd">tail</span> <span class="kw">-5</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">Dec 11 21:16:01 hostname CRON[1234]: (root) CMD (echo "cron ran at: ...")</span></code></pre>
+    </div>
+
+    <div class="callout warn">
+      <span class="icon">⚠</span>
+      <div><strong>crontab -r removes everything.</strong> This flag deletes your entire crontab instantly — no confirmation, no undo. All your cron jobs are gone. Use <code>crontab -e</code> to remove one job at a time.</div>
+    </div>
+
+    <div class="ref-card">
+      <h4>cron Quick Reference</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>crontab -l</code></td><td>List all scheduled jobs</td></tr>
+            <tr><td><code>crontab -e</code></td><td>Add or edit jobs in the editor</td></tr>
+            <tr><td><code>crontab -r</code></td><td>Delete ALL jobs (no undo)</td></tr>
+            <tr><td><code>grep CRON /var/log/syslog</code></td><td>Confirm cron jobs ran</td></tr>
+            <tr><td><code>&gt;&gt; file</code></td><td>Append output to a log file</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- at -->
+  <section id="at">
+    <h2><span class="num">2</span> at — One-Time Scheduled Task</h2>
+    <p><strong>Analogy:</strong> A one-time snooze reminder. It rings once and never again. <code>at</code> runs a task once at a specific time — unlike <code>cron</code>, it does not repeat.</p>
+
+    <h3>at now + N minutes — Schedule a task</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">at</span> now + 2 minutes
+<span class="cmt"># At the at&gt; prompt, type your command, then press Ctrl+D</span>
+at&gt; <span class="cmd">echo</span> <span class="str">"One-time task ran"</span> <span class="kw">&gt;&gt;</span> ~/teamwork/at_log.txt
+at&gt; <span class="cmt">&lt;Ctrl+D&gt;</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">job 1 at Thu Dec 11 21:47:00 2026</span></code></pre>
+    </div>
+
+    <h3>atq — List pending at jobs</h3>
+    <p><code>atq</code> shows the queue of jobs waiting to run.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">atq</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">1       Thu Dec 11 21:47:00 2026 a root</span></code></pre>
+    </div>
+
+    <h3>atrm — Cancel a pending at job</h3>
+    <p><code>atrm</code> followed by the job number cancels that job before it runs.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">atrm</span> <span class="num">1</span>
+<span class="cmd">atq</span>   <span class="cmt"># now empty</span></code></pre>
+    </div>
+
+    <div class="ref-card">
+      <h4>at Quick Reference</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>at now + 5 minutes</code></td><td>Run once in 5 minutes</td></tr>
+            <tr><td><code>at 9:00 AM</code></td><td>Run once at 9:00 AM today</td></tr>
+            <tr><td><code>at 9:00 AM tomorrow</code></td><td>Run once at 9:00 AM tomorrow</td></tr>
+            <tr><td><code>atq</code></td><td>List all pending at jobs</td></tr>
+            <tr><td><code>atrm [job_number]</code></td><td>Cancel a pending at job</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- sort -->
+  <section id="sort">
+    <h2><span class="num">3</span> sort — Sort Lines</h2>
+    <p><strong>Analogy:</strong> You have 50 paper sheets in random order. You sort them alphabetically by name. <code>sort</code> does the same for any file — instantly.</p>
+    <p>The original file is never changed. <code>sort</code> prints the result to the screen.</p>
+
+    <h3>Default alphabetical sort</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">sort</span> tasks.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">Attend meeting</span>
+<span class="out-line">Attend meeting</span>
+<span class="out-line">Complete report</span>
+<span class="out-line">Complete report</span>
+<span class="out-line">Complete report</span>
+<span class="out-line">Review document</span>
+<span class="out-line">Review document</span>
+<span class="out-line">Send email</span>
+<span class="out-line">Send email</span>
+<span class="out-line">Send email</span></code></pre>
+    </div>
+
+    <h3>-r — Reverse order (Z to A)</h3>
+    <p><code>-r</code> reverses the sort direction — Z comes first.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">sort</span> <span class="kw">-r</span> tasks.txt</code></pre>
+    </div>
+
+    <h3>-n and -k — Numeric sort by column</h3>
+    <p><code>-n</code> treats values as numbers (not text). <code>-k N</code> sorts by column N.</p>
+    <blockquote>Without <code>-n</code>, "100" sorts before "9" because '1' &lt; '9' as text. Use <code>-n</code> for number columns.</blockquote>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmt"># Sort by salary (column 3), lowest first</span>
+<span class="cmd">sort</span> <span class="kw">-n -k 3</span> employees.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">Bob HR 38000</span>
+<span class="out-line">Bob HR 38000</span>
+<span class="out-line">Hank HR 41000</span>
+<span class="out-line">Alice Marketing 45000</span>
+<span class="out-line">Alice Marketing 45000</span>
+<span class="out-line">Eve Sales 52000</span>
+<span class="out-line">Grace Sales 52000</span>
+<span class="out-line">Diana Engineering 68000</span>
+<span class="out-line">Charlie Engineering 72000</span>
+<span class="out-line">Frank Engineering 85000</span></code></pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmt"># Sort by salary, highest first</span>
+<span class="cmd">sort</span> <span class="kw">-rn -k 3</span> employees.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">Frank Engineering 85000</span>
+<span class="out-line">Charlie Engineering 72000</span>
+<span class="out-line">Diana Engineering 68000</span>
+<span class="out-line">Eve Sales 52000</span>
+<span class="out-line">Grace Sales 52000</span>
+<span class="out-line">Alice Marketing 45000</span>
+<span class="out-line">Alice Marketing 45000</span>
+<span class="out-line">Hank HR 41000</span>
+<span class="out-line">Bob HR 38000</span>
+<span class="out-line">Bob HR 38000</span></code></pre>
+    </div>
+
+    <h3>-u — Sort and remove duplicate lines</h3>
+    <p><code>-u</code> keeps only one copy of any line that appears more than once.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">sort</span> <span class="kw">-u</span> employees.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">Alice Marketing 45000</span>
+<span class="out-line">Bob HR 38000</span>
+<span class="out-line">Charlie Engineering 72000</span>
+<span class="out-line">Diana Engineering 68000</span>
+<span class="out-line">Eve Sales 52000</span>
+<span class="out-line">Frank Engineering 85000</span>
+<span class="out-line">Grace Sales 52000</span>
+<span class="out-line">Hank HR 41000</span></code></pre>
+    </div>
+
+    <div class="ref-card">
+      <h4>sort Quick Reference</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>sort file</code></td><td>Sort A to Z (alphabetical)</td></tr>
+            <tr><td><code>sort -r file</code></td><td>Sort Z to A (reverse)</td></tr>
+            <tr><td><code>sort -n -k N file</code></td><td>Sort by column N as a number</td></tr>
+            <tr><td><code>sort -rn -k N file</code></td><td>Sort by column N, largest first</td></tr>
+            <tr><td><code>sort -u file</code></td><td>Sort and remove duplicate lines</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- uniq -->
+  <section id="uniq">
+    <h2><span class="num">4</span> uniq — Remove and Count Duplicates</h2>
+    <p><strong>Analogy:</strong> You have an attendance list where some people signed in twice. You want one entry per person. <code>uniq</code> removes the extra entries.</p>
+
+    <div class="callout warn">
+      <span class="icon">⚠</span>
+      <div><strong>Always sort before uniq.</strong> <code>uniq</code> only removes lines that are <em>right next to each other</em>. If the same line appears at line 1 and line 10, <code>uniq</code> will NOT remove it. Sort first so all identical lines are grouped together.</div>
+    </div>
+
+    <h3>sort | uniq — Remove all duplicates</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">sort</span> tasks.txt | <span class="cmd">uniq</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">Attend meeting</span>
+<span class="out-line">Complete report</span>
+<span class="out-line">Review document</span>
+<span class="out-line">Send email</span></code></pre>
+    </div>
+
+    <h3>uniq -c — Count occurrences</h3>
+    <p><code>-c</code> adds a count before each line showing how many times it appeared.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">sort</span> tasks.txt | <span class="cmd">uniq</span> <span class="kw">-c</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">      2 Attend meeting</span>
+<span class="out-line">      3 Complete report</span>
+<span class="out-line">      2 Review document</span>
+<span class="out-line">      3 Send email</span></code></pre>
+    </div>
+
+    <h3>uniq -d — Show only lines with duplicates</h3>
+    <p><code>-d</code> shows only lines that appear more than once.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">sort</span> tasks.txt | <span class="cmd">uniq</span> <span class="kw">-d</span></code></pre>
+    </div>
+
+    <h3>uniq -u — Show only lines that appear exactly once</h3>
+    <p><code>-u</code> is the opposite of <code>-d</code> — only lines with no duplicates.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">sort</span> employees.txt | <span class="cmd">uniq</span> <span class="kw">-u</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">Charlie Engineering 72000</span>
+<span class="out-line">Diana Engineering 68000</span>
+<span class="out-line">Eve Sales 52000</span>
+<span class="out-line">Frank Engineering 85000</span>
+<span class="out-line">Grace Sales 52000</span>
+<span class="out-line">Hank HR 41000</span></code></pre>
+    </div>
+
+    <div class="ref-card">
+      <h4>uniq Quick Reference</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>sort file | uniq</code></td><td>Remove duplicate lines</td></tr>
+            <tr><td><code>sort file | uniq -c</code></td><td>Count how many times each line appears</td></tr>
+            <tr><td><code>sort file | uniq -d</code></td><td>Show only lines with duplicates</td></tr>
+            <tr><td><code>sort file | uniq -u</code></td><td>Show only lines that appear exactly once</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- wc -->
+  <section id="wc">
+    <h2><span class="num">5</span> wc — Count Lines, Words, and Characters</h2>
+    <p><strong>Analogy:</strong> MS Word shows "450 words, 3 pages" at the bottom. <code>wc</code> does the same in the terminal — counts lines, words, and bytes in any file.</p>
+
+    <h3>wc with no flags — all three counts</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">wc</span> employees.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line"> 10  30 198 employees.txt</span></code></pre>
+    </div>
+    <blockquote>Three numbers: <strong>10 lines</strong>, <strong>30 words</strong>, <strong>198 bytes</strong>. Left to right: lines, words, bytes.</blockquote>
+
+    <h3>-l — Count lines only</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">wc</span> <span class="kw">-l</span> employees.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">10 employees.txt</span></code></pre>
+    </div>
+
+    <h3>-w — Count words only</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">wc</span> <span class="kw">-w</span> employees.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">30 employees.txt</span></code></pre>
+    </div>
+
+    <h3>-c — Count characters/bytes only</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">wc</span> <span class="kw">-c</span> employees.txt</code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">198 employees.txt</span></code></pre>
+    </div>
+
+    <h3>Combine with grep — count matching lines</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">grep</span> <span class="str">'Engineering'</span> employees.txt | <span class="cmd">wc</span> <span class="kw">-l</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">3</span></code></pre>
+    </div>
+
+    <div class="ref-card">
+      <h4>wc Quick Reference</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>wc file</code></td><td>Show lines, words, and bytes</td></tr>
+            <tr><td><code>wc -l file</code></td><td>Count lines only</td></tr>
+            <tr><td><code>wc -w file</code></td><td>Count words only</td></tr>
+            <tr><td><code>wc -c file</code></td><td>Count characters only</td></tr>
+            <tr><td><code>grep 'x' file | wc -l</code></td><td>Count lines matching a pattern</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- tr -->
+  <section id="tr">
+    <h2><span class="num">6</span> tr — Transform Characters</h2>
+    <p><strong>Analogy:</strong> <code>tr</code> is like autocorrect — but you decide exactly which characters get replaced. Convert lowercase to uppercase, delete digits, squeeze extra spaces.</p>
+    <p><code>tr</code> reads from a pipe, not directly from a file.</p>
+    <blockquote>Basic syntax: <code>echo "text" | tr 'from_chars' 'to_chars'</code></blockquote>
+
+    <h3>Convert lowercase to uppercase</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">echo</span> <span class="str">"hello world"</span> | <span class="cmd">tr</span> <span class="str">'a-z'</span> <span class="str">'A-Z'</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">HELLO WORLD</span></code></pre>
+    </div>
+
+    <h3>Convert uppercase to lowercase</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">echo</span> <span class="str">"PLEASE REPLY ASAP"</span> | <span class="cmd">tr</span> <span class="str">'A-Z'</span> <span class="str">'a-z'</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">please reply asap</span></code></pre>
+    </div>
+
+    <h3>Convert a whole file</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">cat</span> message.txt | <span class="cmd">tr</span> <span class="str">'a-z'</span> <span class="str">'A-Z'</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">HELLO WORLD THIS IS A TEST</span>
+<span class="out-line">PLEASE REPLY ASAP</span>
+<span class="out-line">THE   QUICK   BROWN   FOX</span>
+<span class="out-line">CONVERT THIS LINE PLEASE</span></code></pre>
+    </div>
+
+    <h3>-d — Delete specific characters</h3>
+    <p><code>-d</code> removes every occurrence of the specified character.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">echo</span> <span class="str">"hello world"</span> | <span class="cmd">tr</span> <span class="kw">-d</span> <span class="str">'l'</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">heo word</span></code></pre>
+    </div>
+
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmt"># Delete all digits</span>
+<span class="cmd">echo</span> <span class="str">"Phone: 9876543210"</span> | <span class="cmd">tr</span> <span class="kw">-d</span> <span class="str">'0-9'</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">Phone: </span></code></pre>
+    </div>
+
+    <h3>-s — Squeeze repeated characters</h3>
+    <p><code>-s</code> collapses a run of the same character into just one. Most useful for extra spaces.</p>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">echo</span> <span class="str">"the   quick   brown   fox"</span> | <span class="cmd">tr</span> <span class="kw">-s</span> <span class="str">' '</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">the quick brown fox</span></code></pre>
+    </div>
+
+    <div class="callout tip">
+      <span class="icon">★</span>
+      <div><strong>tr vs sed:</strong> <code>tr</code> works on individual <em>characters</em>. To replace a word (like "hello" → "hi"), use <code>sed</code> instead.</div>
+    </div>
+
+    <div class="ref-card">
+      <h4>tr Quick Reference</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td><code>echo "text" | tr 'a-z' 'A-Z'</code></td><td>Convert to uppercase</td></tr>
+            <tr><td><code>echo "text" | tr 'A-Z' 'a-z'</code></td><td>Convert to lowercase</td></tr>
+            <tr><td><code>echo "text" | tr -d 'x'</code></td><td>Delete the character x</td></tr>
+            <tr><td><code>echo "text" | tr -d '0-9'</code></td><td>Delete all digits</td></tr>
+            <tr><td><code>echo "text" | tr -s ' '</code></td><td>Squeeze multiple spaces into one</td></tr>
+            <tr><td><code>cat file | tr 'a-z' 'A-Z'</code></td><td>Convert whole file to uppercase</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pipelines -->
+  <section id="pipelines">
+    <h2><span class="num">7</span> Pipelines — Combining the Tools</h2>
+    <p>Each tool does one job. The pipe <code>|</code> connects them so the output of one becomes the input of the next.</p>
+
+    <h3>Pipeline 1 — Find the most repeated task</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">sort</span> tasks.txt | <span class="cmd">uniq</span> <span class="kw">-c</span> | <span class="cmd">sort</span> <span class="kw">-rn</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">      3 Complete report</span>
+<span class="out-line">      3 Send email</span>
+<span class="out-line">      2 Attend meeting</span>
+<span class="out-line">      2 Review document</span></code></pre>
+    </div>
+    <blockquote><code>sort</code> groups identical lines → <code>uniq -c</code> counts each → <code>sort -rn</code> puts highest count first.</blockquote>
+
+    <h3>Pipeline 2 — Count employees per department</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">cut</span> <span class="kw">-d ' ' -f 2</span> employees.txt | <span class="cmd">sort</span> | <span class="cmd">uniq</span> <span class="kw">-c</span> | <span class="cmd">sort</span> <span class="kw">-rn</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">      3 Engineering</span>
+<span class="out-line">      3 HR</span>
+<span class="out-line">      2 Marketing</span>
+<span class="out-line">      2 Sales</span></code></pre>
+    </div>
+
+    <h3>Pipeline 3 — List employees earning above 60000</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">awk</span> <span class="str">'$3 > 60000 { print $1, $2, $3 }'</span> employees.txt | <span class="cmd">sort</span> <span class="kw">-u</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">Charlie Engineering 72000</span>
+<span class="out-line">Diana Engineering 68000</span>
+<span class="out-line">Frank Engineering 85000</span></code></pre>
+    </div>
+
+    <h3>Pipeline 4 — Uppercase a file and count its words</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">cat</span> message.txt | <span class="cmd">tr</span> <span class="str">'a-z'</span> <span class="str">'A-Z'</span> | <span class="cmd">wc</span> <span class="kw">-w</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">18</span></code></pre>
+    </div>
+
+    <h3>Pipeline 5 — Top 3 most repeated tasks</h3>
+    <div class="code-block">
+      <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+      <pre><code><span class="cmd">sort</span> tasks.txt | <span class="cmd">uniq</span> <span class="kw">-c</span> | <span class="cmd">sort</span> <span class="kw">-rn</span> | <span class="cmd">head</span> <span class="kw">-3</span></code></pre>
+    </div>
+    <div class="code-block">
+      <div class="code-header"><span class="lang output">Output</span></div>
+      <pre><code><span class="out-line">      3 Complete report</span>
+<span class="out-line">      3 Send email</span>
+<span class="out-line">      2 Attend meeting</span></code></pre>
+    </div>
+  </section>
+
+  <!-- Exercises -->
+  <section id="exercises">
+    <h2><span class="num">8</span> Practice Exercises</h2>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="ex-num">1</div>
+        <div class="ex-title">cron — Schedule and verify a job</div>
+      </div>
+      <p style="padding:14px 18px 0;">Add a cron job that writes the current date to <code>~/log.txt</code> every minute. Wait 2 minutes, verify it ran, then remove the job.</p>
+      <div class="code-block" style="margin:12px 16px;">
+        <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+        <pre><code><span class="cmd">crontab</span> <span class="kw">-e</span>  <span class="cmt"># add: * * * * * date >> ~/log.txt</span>
+<span class="cmd">cat</span> ~/log.txt       <span class="cmt"># after 2 minutes</span>
+<span class="cmd">crontab</span> <span class="kw">-e</span>  <span class="cmt"># remove the line</span></code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="ex-num">2</div>
+        <div class="ex-title">sort — Sort employees by salary</div>
+      </div>
+      <div class="code-block" style="margin:16px;">
+        <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+        <pre><code><span class="cmd">sort</span> <span class="kw">-n -k 3</span> employees.txt       <span class="cmt"># lowest first</span>
+<span class="cmd">sort</span> <span class="kw">-rn -k 3</span> employees.txt      <span class="cmt"># highest first</span>
+<span class="cmd">sort</span> <span class="kw">-u</span> employees.txt            <span class="cmt"># alphabetical, no duplicates</span></code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="ex-num">3</div>
+        <div class="ex-title">uniq — Analyze the attendance list</div>
+      </div>
+      <div class="code-block" style="margin:16px;">
+        <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+        <pre><code><span class="cmd">cat</span> <span class="str">&gt; attendance.txt &lt;&lt; 'EOF'</span>
+Alice
+Bob
+Alice
+Charlie
+Bob
+Diana
+Alice
+Bob
+Charlie
+Alice
+EOF
+
+<span class="cmd">sort</span> attendance.txt | <span class="cmd">uniq</span> <span class="kw">-c</span>   <span class="cmt"># count each name</span>
+<span class="cmd">sort</span> attendance.txt | <span class="cmd">uniq</span> <span class="kw">-d</span>   <span class="cmt"># names that appear more than once</span>
+<span class="cmd">sort</span> attendance.txt | <span class="cmd">uniq</span> <span class="kw">-u</span>   <span class="cmt"># names that appear exactly once</span></code></pre>
+      </div>
+    </div>
+
+    <div class="exercise">
+      <div class="exercise-header">
+        <div class="ex-num">4</div>
+        <div class="ex-title">Bonus Pipeline — Top 3 most frequent attendees</div>
+      </div>
+      <div class="code-block" style="margin:16px;">
+        <div class="code-header"><span class="lang bash">Bash</span><button class="copy-btn" onclick="copy(this)">Copy</button></div>
+        <pre><code><span class="cmd">sort</span> attendance.txt | <span class="cmd">uniq</span> <span class="kw">-c</span> | <span class="cmd">sort</span> <span class="kw">-rn</span> | <span class="cmd">head</span> <span class="kw">-3</span></code></pre>
+      </div>
+      <div class="code-block" style="margin:0 16px 16px;">
+        <div class="code-header"><span class="lang output">Expected Output</span></div>
+        <pre><code><span class="out-line">      4 Alice</span>
+<span class="out-line">      3 Bob</span>
+<span class="out-line">      2 Charlie</span></code></pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Knowledge Check -->
+  <section id="quiz">
+    <h2><span class="num">9</span> Knowledge Check</h2>
+    <ul class="qa-list">
+      <li>
+        <details>
+          <summary>What does <code>crontab -l</code> do?</summary>
+          <div class="answer">Lists all your currently scheduled cron jobs. If nothing is scheduled, it says "no crontab for root".</div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary>What is the cron expression for every day at 7:30 AM?</summary>
+          <div class="answer"><code>30 7 * * *</code> — minute 30, hour 7, any day, any month, any weekday.</div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary>What is the difference between <code>cron</code> and <code>at</code>?</summary>
+          <div class="answer"><code>cron</code> repeats on a schedule (like a daily alarm). <code>at</code> runs exactly once at a specified time and never repeats.</div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary>Why must you always sort before <code>uniq</code>?</summary>
+          <div class="answer"><code>uniq</code> only removes lines that are <em>right next to each other</em>. If the same line appears at line 1 and line 10, uniq will not remove it. Sorting groups all identical lines together first.</div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary>What does <code>sort -rn -k 3 employees.txt</code> do?</summary>
+          <div class="answer">Sorts by column 3 (salary) as a number (<code>-n</code>), with the largest value first (<code>-r</code> reverses).</div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary>What does <code>sort tasks.txt | uniq -c | sort -rn</code> show?</summary>
+          <div class="answer">Each unique line with a count of how many times it appears, sorted by count with the highest count first. Useful for finding the most common entries in a list.</div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary>What is the difference between <code>wc -l</code> and <code>wc -w</code>?</summary>
+          <div class="answer"><code>-l</code> counts lines (newlines). <code>-w</code> counts words (sequences of characters separated by spaces).</div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary>What is the difference between <code>tr -d ' '</code> and <code>tr -s ' '</code>?</summary>
+          <div class="answer"><code>tr -d ' '</code> removes ALL spaces completely. <code>tr -s ' '</code> collapses multiple consecutive spaces into a single space — usually what you want.</div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary>Can <code>tr</code> replace a word like "hello" with "hi"?</summary>
+          <div class="answer">No. <code>tr</code> works on individual <em>characters</em>, not words. To replace a word, use <code>sed 's/hello/hi/g'</code>.</div>
+        </details>
+      </li>
+      <li>
+        <details>
+          <summary>What is <code>crontab -r</code> dangerous?</summary>
+          <div class="answer"><code>crontab -r</code> deletes your entire crontab instantly with no confirmation and no undo. All scheduled jobs are gone. Use <code>crontab -e</code> to remove one job at a time.</div>
+        </details>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Footer -->
+  <div class="footer-card">
+    <img src="https://raw.githubusercontent.com/Nency-Ravaliya/img/main/Proifile%20%20Nensi%20Ravaliya.jpg" alt="Nency Ravaliya" />
+    <div>
+      <h3>Nency Ravaliya</h3>
+      <p>DevOps Instructor · Scaler Academy · Linux Mastery Series</p>
+      <div class="social-links">
+        <a href="https://www.linkedin.com/in/nencyravaliya28/" target="_blank">LinkedIn</a>
+        <a href="https://www.youtube.com/@nensi1107" target="_blank">YouTube</a>
+        <a href="https://github.com/Nency-Ravaliya" target="_blank">GitHub</a>
+        <a href="https://instagram.com/nensiravaliya" target="_blank">Instagram</a>
+        <a href="https://www.udemy.com/user/nensi-markhibhai-ravaliya/" target="_blank">Udemy</a>
+        <a href="https://twitter.com/NencyRavaliya" target="_blank">X</a>
+        <a href="https://linktr.ee/nensiravaliya" target="_blank">Linktree</a>
+        <a href="https://www.nensiravaliya.com/" target="_blank">Portfolio</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+  function copy(btn) {
+    const code = btn.closest('.code-block').querySelector('pre code');
+    const text = code.innerText || code.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = 'Copy', 1600);
+    });
+  }
+
+  // Active nav link on scroll
+  const sections = document.querySelectorAll('section[id], div.hero');
+  const links = document.querySelectorAll('nav a[href^="#"]');
+
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        links.forEach(l => l.classList.remove('active'));
+        const active = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+        if (active) active.classList.add('active');
+      }
+    });
+  }, { rootMargin: '-20% 0px -70% 0px' });
+
+  sections.forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
