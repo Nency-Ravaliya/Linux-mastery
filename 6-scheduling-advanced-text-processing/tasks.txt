@@ -8,3 +8,6 @@ Complete report
 Attend meeting
 Review document
 Send email
+Fix bug
+Update documentation
+Call client
