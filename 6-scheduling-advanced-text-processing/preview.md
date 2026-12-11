@@ -1,11 +1,5 @@
 # Session 6 Preview — Scheduling and Advanced Text Processing
 
-**Batch:** Scaler Working Professionals  
-**Duration:** 2 hours  
-**Prerequisites:** Completion of Session 5 (Text Processing Fundamentals — grep, sed, cut, awk)
-
----
-
 ## What You Will Learn
 
 ### Part 1 — Scheduling Tasks Automatically

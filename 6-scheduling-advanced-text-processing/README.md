@@ -1,9 +1,5 @@
 # Session 6 — Scheduling and Advanced Text Processing
 
-A complete revision guide for Session 6. Every command is explained with its flags, a practical example, and the full expected output.
-
----
-
 ## Setup — Create the Practice Files
 
 Run these once to create the files used in all examples below.
