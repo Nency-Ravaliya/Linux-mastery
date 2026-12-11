@@ -144,19 +144,43 @@ cron ran at: Thu Dec 11 21:17:01 UTC 2026
 
 ---
 
-### Verify cron ran — check the system log
+### Verify cron ran — primary check
 
-`/var/log/syslog` is the system's diary. `grep CRON` filters only cron activity.
+The simplest and most reliable check is reading the log file the cron job writes to:
 
 ```bash
-grep CRON /var/log/syslog | tail -5
+cat ~/teamwork/cron_log.txt
+```
+
+**Output (after 2 minutes):**
+```
+cron ran at: Wed Jun 17 14:14:01 UTC 2026
+cron ran at: Wed Jun 17 14:15:01 UTC 2026
+```
+
+If you see lines here, your cron job is working perfectly.
+
+---
+
+### Verify via system log — secondary check
+
+On KillerCoda/Ubuntu, use `-a` flag or `journalctl`:
+
+```bash
+# Option 1 — add -a to handle binary syslog
+grep -a CRON /var/log/syslog | tail -5
+
+# Option 2 — journalctl (most reliable on modern Ubuntu)
+journalctl -u cron | tail -5
 ```
 
 **Output:**
 ```
-Dec 11 21:16:01 hostname CRON[1234]: (root) CMD (echo "cron ran at: $(date)" >> ~/teamwork/cron_log.txt)
-Dec 11 21:17:01 hostname CRON[1235]: (root) CMD (echo "cron ran at: $(date)" >> ~/teamwork/cron_log.txt)
+Jun 17 14:14:01 vm2 CRON[1234]: (root) CMD (echo "cron ran at: $(date)" >> ~/teamwork/cron_log.txt)
+Jun 17 14:15:01 vm2 CRON[1235]: (root) CMD (echo "cron ran at: $(date)" >> ~/teamwork/cron_log.txt)
 ```
+
+> If you see `binary file matches` with plain `grep CRON`, that is normal on KillerCoda — use `grep -a CRON` or `journalctl -u cron` instead.
 
 ---
 
